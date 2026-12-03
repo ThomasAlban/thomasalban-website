@@ -321,6 +321,10 @@ body.score-viewer-open { overflow: hidden; }
 .listening-links li { margin-block: .5rem; }
 
 @media (max-width: 48rem) {
+  /* Only the current slide determines height when images stack below the text. */
+  .carousel-ready .featured-track { display: block; position: relative; }
+  .carousel-ready .featured-slide { position: absolute; top: 0; left: 0; width: 100%; box-sizing: border-box; }
+  .carousel-ready .featured-slide.is-current { position: relative; }
   .featured .work-card-with-image { flex-direction: column; align-items: stretch; }
   .featured .work-card-image { flex: none; width: 100%; }
   .about-layout-with-photos { grid-template-columns: minmax(0, 1fr); }
