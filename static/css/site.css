@@ -141,6 +141,12 @@ main { flex: 1; min-height: 60vh; padding-bottom: 4rem; }
 .featured-label { position: absolute; top: .75rem; left: 1rem; margin: 0; }
 .featured h2 { font-size: 1.65rem; letter-spacing: normal; }
 .featured .work-card-content p { margin-bottom: .5rem; }
+@media (min-width: 48.001rem) {
+  .featured .work-card-content { font-size: clamp(1.25rem, 1.8vw, 1.5rem); }
+  .featured h2 { font-size: 1.65em; margin-bottom: .606em; }
+  .featured .featured-categories { font-size: .78em; }
+  .featured .work-card-content p { margin-bottom: .5em; }
+}
 .featured-slide + .featured-slide { margin-top: 2rem; }
 .carousel-ready { position: relative; padding-inline: clamp(2.75rem, 5vw, 4rem); }
 .featured-controls button { position: absolute; top: 50%; transform: translateY(-50%); z-index: 1; display: grid; place-items: center; width: 2.75rem; height: 3.5rem; padding: 0; border: 0; background: transparent; color: var(--ink); opacity: .45; font-size: 2rem; font-weight: 400; }
