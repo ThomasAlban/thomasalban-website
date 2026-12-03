@@ -358,6 +358,22 @@ class PublicPageTests(TestCase):
         self.assertNotContains(response, 'data-featured-carousel')
         self.assertNotContains(response, 'js/featured-carousel.js')
 
+    def test_featured_categories_appear_between_title_and_instrumentation(self):
+        work = self.make_work('the-oxen', is_featured=True,
+                              categories=('Christmas Carol', 'Choral'),
+                              instrumentation='Unaccompanied Choir')
+        response = self.client.get('/')
+        self.assertContains(response,
+                            '<p class="featured-categories">Christmas Carol, Choral</p>',
+                            html=True)
+        content = response.content.decode()
+        self.assertLess(content.index(f'id="featured-title-{work.pk}"'),
+                        content.index('class="featured-categories"'))
+        self.assertLess(content.index('class="featured-categories"'),
+                        content.index('For Unaccompanied Choir'))
+        work.category_memberships.all().delete()
+        self.assertNotContains(self.client.get('/'), 'class="featured-categories"')
+
     def test_featured_order_is_customisable_without_changing_recent_order(self):
         older = self.make_work('older', is_featured=True, year_composed=2024,
                                featured_order=1)
