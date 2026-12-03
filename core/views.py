@@ -20,7 +20,9 @@ def home(request):
         Prefetch('images', queryset=CompositionImage.objects.exclude(image='')[:1],
                  to_attr='thumbnail_images'),
     )
-    featured = works.filter(is_featured=True)
+    featured = works.filter(is_featured=True).order_by(
+        'featured_order', *Composition._meta.ordering,
+    )
     context = page_context(
         'Thomas Alban - Composer',
         'Discover music by composer Thomas Alban. Explore compositions, recordings and score previews, and enquire about scores.',

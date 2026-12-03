@@ -84,7 +84,7 @@ class CompositionTests(TestCase):
         work = self.make_work(duration_seconds=44)
         for seconds in (1, 44, 301):
             with self.subTest(seconds=seconds):
-                form = form_class({'title': work.title, 'slug': work.slug,
+                form = form_class({'title': work.title, 'slug': work.slug, 'featured_order': 0,
                                    'duration_seconds': seconds}, instance=work)
                 self.assertTrue(form.is_valid(), form.errors)
                 form.save()
@@ -92,7 +92,7 @@ class CompositionTests(TestCase):
                 self.assertEqual(work.duration_seconds, seconds)
         for value in (0, -1, 1.5):
             with self.subTest(value=value):
-                form = form_class({'title': work.title, 'slug': work.slug,
+                form = form_class({'title': work.title, 'slug': work.slug, 'featured_order': 0,
                                    'duration_seconds': value}, instance=work)
                 self.assertFalse(form.is_valid())
                 self.assertIn('duration_seconds', form.errors)

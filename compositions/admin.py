@@ -41,8 +41,9 @@ class CompositionImageInline(admin.TabularInline):
 class CompositionAdmin(admin.ModelAdmin):
     list_display = [
         'title', 'display_categories', 'year_composed', 'premiered_date',
-        'is_published', 'is_featured',
+        'is_published', 'is_featured', 'featured_order',
     ]
+    list_editable = ['featured_order']
     list_filter = ['is_published', 'is_featured', 'categories']
     search_fields = ['title', 'description', 'instrumentation']
     prepopulated_fields = {'slug': ('title',)}

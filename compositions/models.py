@@ -79,6 +79,10 @@ class Composition(models.Model):
     )
     is_published = models.BooleanField(default=False, db_index=True)
     is_featured = models.BooleanField(default=False)
+    featured_order = models.PositiveIntegerField(
+        default=0,
+        help_text='Lower numbers appear first in the homepage featured carousel.',
+    )
     seo_description = models.CharField(max_length=300, blank=True)
     updated_at = models.DateTimeField(null=True, blank=True, editable=False)
 

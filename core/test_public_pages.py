@@ -342,7 +342,7 @@ class PublicPageTests(TestCase):
         self.assertEqual(list(response.context['featured']), [newer, older])
         self.assertContains(response, 'data-previous', count=1)
         self.assertContains(response, 'data-next', count=1)
-        self.assertContains(response, 'data-rotation', count=1)
+        self.assertNotContains(response, 'data-rotation')
         self.assertContains(response, 'js/featured-carousel.js', count=1)
         content = response.content.decode()
         self.assertLess(content.index(f'id="featured-title-{newer.pk}"'),
@@ -357,6 +357,36 @@ class PublicPageTests(TestCase):
         self.assertEqual(list(response.context['featured']), [])
         self.assertNotContains(response, 'data-featured-carousel')
         self.assertNotContains(response, 'js/featured-carousel.js')
+
+    def test_featured_order_is_customisable_without_changing_recent_order(self):
+        older = self.make_work('older', is_featured=True, year_composed=2024,
+                               featured_order=1)
+        newer = self.make_work('newer', is_featured=True, year_composed=2026,
+                               featured_order=2)
+        response = self.client.get('/')
+        self.assertEqual(list(response.context['featured']), [older, newer])
+        self.assertEqual(list(response.context['recent_works']), [newer, older])
+        content = response.content.decode()
+        self.assertLess(content.index(f'id="featured-title-{older.pk}"'),
+                        content.index(f'id="featured-title-{newer.pk}"'))
+        newer.featured_order = 1
+        newer.save()
+        self.assertEqual(list(self.client.get('/').context['featured']), [newer, older])
+
+    def test_featured_order_is_editable_in_admin_and_nonnegative(self):
+        from django.contrib import admin
+        from django.core.exceptions import ValidationError
+        from django.test import RequestFactory
+
+        model_admin = admin.site._registry[Composition]
+        self.assertIn('featured_order', model_admin.list_display)
+        self.assertIn('featured_order', model_admin.list_editable)
+        form = model_admin.get_form(RequestFactory().get('/admin/'))
+        self.assertIn('featured_order', form.base_fields)
+        field = Composition._meta.get_field('featured_order')
+        self.assertEqual(field.get_default(), 0)
+        with self.assertRaises(ValidationError):
+            field.clean(-1, Composition())
 
     def test_explicit_recording_credits_are_per_recording_and_escaped(self):
         # Editorially verified credit simulated in test data only.

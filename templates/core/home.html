@@ -16,10 +16,9 @@
     <section class="section featured" aria-label="Featured compositions" data-featured-carousel>
       {% if featured|length > 1 %}
       <div class="featured-controls" hidden>
-        <button type="button" data-previous aria-label="Previous featured composition">&#8592;</button>
-        <span data-position aria-live="polite" aria-atomic="true"></span>
-        <button type="button" data-next aria-label="Next featured composition">&#8594;</button>
-        <button type="button" data-rotation>Pause rotation</button>
+        <button type="button" data-previous aria-label="Previous featured composition">&lt;</button>
+        <span class="featured-position" data-position aria-live="polite" aria-atomic="true"></span>
+        <button type="button" data-next aria-label="Next featured composition">&gt;</button>
       </div>
       {% endif %}
       <div class="featured-viewport">
