@@ -91,7 +91,7 @@ class PublicPageTests(TestCase):
                 self.assertTemplateUsed(response, template)
                 if path in ('/', '/compositions/'):
                     self.assertContains(response, 'Compositions will be added here')
-        self.assertIsNone(self.client.get('/').context['featured'])
+        self.assertEqual(list(self.client.get('/').context['featured']), [])
         for path in ('/robots.txt', '/sitemap.xml'):
             with self.subTest(path=path):
                 self.assertEqual(self.client.get(path).status_code, 200)
@@ -301,7 +301,7 @@ class PublicPageTests(TestCase):
                                categories=('Secret category',), premiered_date=date(2030, 1, 1))
         published = self.make_work('public-work', is_featured=True)
         home = self.client.get('/')
-        self.assertEqual(home.context['featured'], published)
+        self.assertEqual(list(home.context['featured']), [published])
         self.assert_works(home, [published], 'recent_works')
         catalogue = self.client.get('/compositions/')
         self.assert_works(catalogue, [published])
@@ -312,14 +312,17 @@ class PublicPageTests(TestCase):
         for method in (self.client.get, self.client.post):
             self.assertEqual(method(draft.get_absolute_url()).status_code, 404)
 
-    def test_nunc_is_featured_with_required_title_but_no_automatic_credit(self):
+    def test_nunc_does_not_override_featured_flags_and_has_no_automatic_credit(self):
         nunc = self.make_work('nunc-dimittis', title='Nunc dimittis')
         recording = ListeningLink.objects.create(
             composition=nunc, label='Recording', url='https://recordings.example/nunc',
         )
-        self.make_work('other-featured', is_featured=True,
-                       premiered_date=date(2026, 1, 1))
-        self.assertEqual(self.client.get('/').context['featured'], nunc)
+        featured = self.make_work('other-featured', is_featured=True,
+                                  premiered_date=date(2026, 1, 1))
+        home = self.client.get('/')
+        self.assertEqual(list(home.context['featured']), [featured])
+        self.assertNotContains(home, 'data-next')
+        self.assertNotContains(home, 'js/featured-carousel.js')
         response = self.client.get(nunc.get_absolute_url())
         self.assertContains(response,
                             '<title>Nunc dimittis - Thomas Alban</title>',
@@ -329,6 +332,31 @@ class PublicPageTests(TestCase):
         schema = json.loads(self.parse(response).schemas[0])['@graph'][0]
         self.assertEqual(schema['@type'], 'MusicComposition')
         self.assertEqual(schema['composer']['name'], 'Thomas Alban')
+
+    def test_multiple_featured_compositions_have_ordered_slides_and_controls(self):
+        older = self.make_work('older-featured', is_featured=True, year_composed=2024)
+        newer = self.make_work('newer-featured', is_featured=True, year_composed=2026)
+        unfeatured = self.make_work('nunc-dimittis', year_composed=2027)
+        self.make_work('draft-featured', is_featured=True, is_published=False)
+        response = self.client.get('/')
+        self.assertEqual(list(response.context['featured']), [newer, older])
+        self.assertContains(response, 'data-previous', count=1)
+        self.assertContains(response, 'data-next', count=1)
+        self.assertContains(response, 'data-rotation', count=1)
+        self.assertContains(response, 'js/featured-carousel.js', count=1)
+        content = response.content.decode()
+        self.assertLess(content.index(f'id="featured-title-{newer.pk}"'),
+                        content.index(f'id="featured-title-{older.pk}"'))
+        self.assertNotContains(response, f'id="featured-title-{unfeatured.pk}"')
+        self.assertNotContains(response, 'Draft Featured')
+        newer.is_featured = False
+        newer.save()
+        older.is_featured = False
+        older.save()
+        response = self.client.get('/')
+        self.assertEqual(list(response.context['featured']), [])
+        self.assertNotContains(response, 'data-featured-carousel')
+        self.assertNotContains(response, 'js/featured-carousel.js')
 
     def test_explicit_recording_credits_are_per_recording_and_escaped(self):
         # Editorially verified credit simulated in test data only.

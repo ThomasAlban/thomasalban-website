@@ -150,18 +150,19 @@ class CompositionImageTests(TestCase):
         self.work.save()
         self.make_image()
         # Categories and thumbnails each use a fixed prefetch query.
-        with self.assertNumQueries(8):
+        with self.assertNumQueries(7):
             self.client.get('/')
         for number in range(5):
             work = Composition.objects.create(
                 title=f'Other {number}', slug=f'other-{number}', is_published=True,
+                is_featured=True,
             )
             CompositionImage.objects.create(
                 composition=work, image=f'composition_images/other-{number}.jpg',
                 alt_text='Other premiere',
             )
         # Categories and thumbnails each use a fixed prefetch query.
-        with self.assertNumQueries(8):
+        with self.assertNumQueries(7):
             response = self.client.get('/')
         for work in response.context['recent_works']:
             self.assertEqual(len(work.thumbnail_images), 1)

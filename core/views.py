@@ -20,7 +20,7 @@ def home(request):
         Prefetch('images', queryset=CompositionImage.objects.exclude(image='')[:1],
                  to_attr='thumbnail_images'),
     )
-    featured = works.filter(slug='nunc-dimittis').first() or works.filter(is_featured=True).first()
+    featured = works.filter(is_featured=True)
     context = page_context(
         'Thomas Alban - Composer',
         'Discover music by composer Thomas Alban. Explore compositions, recordings and score previews, and enquire about scores.',

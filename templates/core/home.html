@@ -13,15 +13,31 @@
     <a class="button" href="{% url 'compositions:list' %}">View compositions</a>
   </section>
   {% if featured %}
-    <section class="section featured" aria-labelledby="featured-title">
-      <div class="work-card-with-image">
-        <div class="work-card-content">
-          <p class="eyebrow">Featured</p>
-          <h2 id="featured-title"><a href="{% url 'compositions:detail' slug=featured.slug %}">{{ featured.title }}</a></h2>
-          {% if featured.instrumentation %}<p class="lead">For {{ featured.instrumentation }}</p>{% endif %}
-          <a href="{% url 'compositions:detail' slug=featured.slug %}">View {{ featured.title }}</a>
+    <section class="section featured" aria-label="Featured compositions" data-featured-carousel>
+      {% if featured|length > 1 %}
+      <div class="featured-controls" hidden>
+        <button type="button" data-previous aria-label="Previous featured composition">&#8592;</button>
+        <span data-position aria-live="polite" aria-atomic="true"></span>
+        <button type="button" data-next aria-label="Next featured composition">&#8594;</button>
+        <button type="button" data-rotation>Pause rotation</button>
+      </div>
+      {% endif %}
+      <div class="featured-viewport">
+        <div class="featured-track">
+          {% for work in featured %}
+            <article class="featured-slide" aria-labelledby="featured-title-{{ work.pk }}">
+              <div class="work-card-with-image">
+                <div class="work-card-content">
+                  <p class="eyebrow">Featured</p>
+                  <h2 id="featured-title-{{ work.pk }}"><a href="{{ work.get_absolute_url }}">{{ work.title }}</a></h2>
+                  {% if work.instrumentation %}<p class="lead">For {{ work.instrumentation }}</p>{% endif %}
+                  <a href="{{ work.get_absolute_url }}">View {{ work.title }}</a>
+                </div>
+                {% include 'includes/work_thumbnail.html' with work=work only %}
+              </div>
+            </article>
+          {% endfor %}
         </div>
-        {% include 'includes/work_thumbnail.html' with work=featured only %}
       </div>
     </section>
   {% endif %}
@@ -38,4 +54,8 @@
       {% endfor %}
     </div>
   </section>
+{% endblock %}
+
+{% block extra_scripts %}
+  {% if featured|length > 1 %}<script src="{% static 'js/featured-carousel.js' %}" defer></script>{% endif %}
 {% endblock %}
