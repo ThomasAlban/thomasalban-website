@@ -343,6 +343,10 @@ class PublicPageTests(TestCase):
         self.assertContains(response, 'data-previous', count=1)
         self.assertContains(response, 'data-next', count=1)
         self.assertNotContains(response, 'data-rotation')
+        self.assertContains(response, '<p class="eyebrow featured-label">Featured</p>',
+                            count=1, html=True)
+        self.assertLess(response.content.decode().index('class="eyebrow featured-label"'),
+                        response.content.decode().index('class="featured-track"'))
         self.assertContains(response, 'js/featured-carousel.js', count=1)
         content = response.content.decode()
         self.assertLess(content.index(f'id="featured-title-{newer.pk}"'),
@@ -364,15 +368,15 @@ class PublicPageTests(TestCase):
                               instrumentation='Unaccompanied Choir')
         response = self.client.get('/')
         self.assertContains(response,
-                            '<p class="featured-categories">Christmas Carol, Choral</p>',
+                            '<p class="eyebrow featured-categories">Christmas Carol, Choral</p>',
                             html=True)
         content = response.content.decode()
         self.assertLess(content.index(f'id="featured-title-{work.pk}"'),
-                        content.index('class="featured-categories"'))
-        self.assertLess(content.index('class="featured-categories"'),
-                        content.index('For Unaccompanied Choir'))
+                        content.index('class="eyebrow featured-categories"'))
+        self.assertLess(content.index('class="eyebrow featured-categories"'),
+                        content.index('<p>Unaccompanied Choir</p>'))
         work.category_memberships.all().delete()
-        self.assertNotContains(self.client.get('/'), 'class="featured-categories"')
+        self.assertNotContains(self.client.get('/'), 'class="eyebrow featured-categories"')
 
     def test_featured_order_is_customisable_without_changing_recent_order(self):
         older = self.make_work('older', is_featured=True, year_composed=2024,

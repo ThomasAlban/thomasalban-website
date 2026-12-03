@@ -137,11 +137,10 @@ main { flex: 1; min-height: 60vh; padding-bottom: 4rem; }
 .section { margin-top: 2.25rem; }
 .section-heading { display: flex; align-items: baseline; justify-content: space-between; flex-wrap: wrap; gap: 1rem; margin-bottom: 1.25rem; }
 .section-heading h2 { margin-bottom: 0; }
-.featured { padding: clamp(1.25rem, 3vw, 2.25rem); margin-top: 0; border-top: 2px solid var(--ink); border-bottom: 1px solid var(--rule); background: var(--surface); }
-.featured h2 { font-size: clamp(2.25rem, 5.5vw, 3.5rem); }
-.featured h2 a { text-decoration: none; }
-.featured h2 a:hover { text-decoration: underline; }
-.featured-categories { color: var(--muted); margin-bottom: .5rem; }
+.featured { position: relative; padding: clamp(1.25rem, 3vw, 2.25rem); padding-top: 3.25rem; margin-top: 0; border-top: 2px solid var(--ink); border-bottom: 1px solid var(--rule); background: var(--surface); }
+.featured-label { position: absolute; top: .75rem; left: 1rem; margin: 0; }
+.featured h2 { font-size: 1.65rem; letter-spacing: normal; }
+.featured .work-card-content p { margin-bottom: .5rem; }
 .featured-slide + .featured-slide { margin-top: 2rem; }
 .carousel-ready { position: relative; padding-inline: clamp(2.75rem, 5vw, 4rem); }
 .featured-controls button { position: absolute; top: 50%; transform: translateY(-50%); z-index: 1; display: grid; place-items: center; width: 2.75rem; height: 3.5rem; padding: 0; border: 0; background: transparent; color: var(--ink); opacity: .45; font-size: 2rem; font-weight: 400; }

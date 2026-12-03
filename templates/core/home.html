@@ -14,6 +14,7 @@
   </section>
   {% if featured %}
     <section class="section featured" aria-label="Featured compositions" data-featured-carousel>
+      <p class="eyebrow featured-label">Featured</p>
       {% if featured|length > 1 %}
       <div class="featured-controls" hidden>
         <button type="button" data-previous aria-label="Previous featured composition"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m15 5-7 7 7 7" /></svg></button>
@@ -27,12 +28,11 @@
             <article class="featured-slide" aria-labelledby="featured-title-{{ work.pk }}">
               <div class="work-card-with-image">
                 <div class="work-card-content">
-                  <p class="eyebrow">Featured</p>
                   <h2 id="featured-title-{{ work.pk }}"><a href="{{ work.get_absolute_url }}">{{ work.title }}</a></h2>
                   {% with categories=work.categories_display %}
-                    {% if categories %}<p class="featured-categories">{{ categories }}</p>{% endif %}
+                    {% if categories %}<p class="eyebrow featured-categories">{{ categories }}</p>{% endif %}
                   {% endwith %}
-                  {% if work.instrumentation %}<p class="lead">For {{ work.instrumentation }}</p>{% endif %}
+                  {% if work.instrumentation %}<p>{{ work.instrumentation }}</p>{% endif %}
                   <a href="{{ work.get_absolute_url }}">View {{ work.title }}</a>
                 </div>
                 {% include 'includes/work_thumbnail.html' with work=work only %}
